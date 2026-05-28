@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SAYWork | Communication meets delivery</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <section class="auth-screen hidden" id="authScreen">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="workspace-mark"><span>SAY</span><span>W</span></div>
+          <div>
+            <p class="eyebrow">Private beta</p>
+            <h1>SAY<span>Work</span></h1>
+          </div>
+        </div>
+        <h2>Sign in to your workspace</h2>
+        <p class="auth-copy">Communication and project schedules for your invited team.</p>
+        <form id="authForm">
+          <label class="field">Work email<input name="email" type="email" autocomplete="email" required></label>
+          <label class="field">Password<input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+          <p class="auth-error hidden" id="authError"></p>
+          <button class="primary-button auth-submit" type="submit">Sign in</button>
+        </form>
+        <button class="auth-link" id="signUpButton">Create invited account</button>
+        <p class="auth-help">Only approved pilot members can open the shared workspace.</p>
+      </div>
+    </section>
+
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar">
+        <header class="workspace-header">
+          <div class="workspace-mark"><span>SAY</span><span>W</span></div>
+          <div class="brand-copy">
+            <p class="eyebrow">Team workspace</p>
+            <h1>SAY<span>Work</span></h1>
+            <p class="brand-promise">Say it. Schedule it. Ship it.</p>
+          </div>
+          <button class="icon-button sidebar-toggle" id="closeSidebar" aria-label="Close navigation">&times;</button>
+        </header>
+
+        <button class="new-message" id="newEventShortcut">
+          <span>+</span> Schedule work
+        </button>
+
+        <nav class="quick-nav" aria-label="Workspace views">
+          <button class="quick-item active" data-view="calendar">
+            <span class="nav-icon">▦</span> Calendar
+          </button>
+          <button class="quick-item" data-view="projects">
+            <span class="nav-icon">▤</span> Projects
+          </button>
+          <button class="quick-item" data-view="activity">
+            <span class="nav-icon">◎</span> Messages
+            <span class="nav-count" id="activityCount"></span>
+          </button>
+          <button class="quick-item" data-view="tasks">
+            <span class="nav-icon">✓</span> My tasks
+            <span class="nav-count" id="taskCount"></span>
+          </button>
+        </nav>
+
+        <section class="sidebar-group">
+          <div class="group-header">
+            <span>Project calendars</span>
+            <button class="mini-button" id="addChannelButton" aria-label="Add channel">+</button>
+          </div>
+          <div id="channelList" class="channel-list"></div>
+        </section>
+
+        <section class="sidebar-group">
+          <div class="group-header">
+            <span>Direct messages</span>
+          </div>
+          <div id="dmList" class="channel-list"></div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <div class="presence-stack" id="presenceStack"></div>
+          <div>
+            <strong><span id="onlineCount"></span> online</strong>
+            <p id="teamSizeLabel">of 14 teammates</p>
+          </div>
+          <button class="mini-button invite-button" id="inviteButton">Invite</button>
+          <button class="reset-demo hidden" id="signOutButton">Sign out</button>
+          <button class="reset-demo" id="resetDemoButton">Reset demo data</button>
+        </footer>
+      </aside>
+
+      <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+      <main class="conversation-area">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="openSidebar" aria-label="Open navigation">☰</button>
+          <label class="search-field">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" id="searchInput" placeholder="Search events, tasks or messages" autocomplete="off">
+            <kbd>⌘ K</kbd>
+          </label>
+          <button class="role-profile" id="roleButton" aria-label="Manage access roles"><span class="avatar self">AK</span><span id="roleLabel">Admin</span></button>
+        </header>
+
+        <section class="search-results hidden" id="searchResults" aria-live="polite"></section>
+
+        <section class="workspace-view calendar-view" id="calendarView">
+          <header class="schedule-header">
+            <div>
+              <p class="eyebrow">Shared Project Calendar</p>
+              <h2 id="calendarTitle"></h2>
+              <p id="calendarDescription"></p>
+            </div>
+            <div class="header-actions">
+              <div class="member-avatars" id="calendarMembers"></div>
+              <button class="secondary-button" id="openChannelChat">Messages</button>
+              <button class="primary-button" id="addEventButton">+ Event</button>
+            </div>
+          </header>
+          <div class="calendar-toolbar">
+            <div class="period-controls">
+              <button class="icon-control" id="previousPeriod" aria-label="Previous month">‹</button>
+              <h3 id="calendarPeriod"></h3>
+              <button class="icon-control" id="nextPeriod" aria-label="Next month">›</button>
+              <button class="secondary-button today-button" id="todayButton">Today</button>
+            </div>
+            <div class="view-controls" aria-label="Calendar views">
+              <button data-calendar-mode="month">Month</button>
+              <button data-calendar-mode="week">Week</button>
+              <button data-calendar-mode="agenda">Agenda</button>
+            </div>
+            <span class="pilot-badge" id="pilotBadge">Demo preview</span>
+            <button class="secondary-button" id="accessButton">Access</button>
+          </div>
+          <div class="legend" id="calendarLegend"></div>
+          <section class="calendar-canvas" id="calendarContent" aria-label="Project schedule"></section>
+        </section>
+
+        <section class="workspace-view project-view hidden" id="projectView">
+          <header class="schedule-header">
+            <div>
+              <p class="eyebrow">Project Management</p>
+              <h2 id="projectTitle"></h2>
+              <p id="projectDescription"></p>
+            </div>
+            <div class="header-actions">
+              <button class="secondary-button" id="projectCalendarButton">Calendar</button>
+              <button class="primary-button" id="addProjectTask">+ Task</button>
+            </div>
+          </header>
+          <section class="project-dashboard" id="projectContent"></section>
+        </section>
+
+        <section class="workspace-view chat-view hidden" id="chatView">
+          <div class="channel-header">
+            <div>
+              <div class="channel-title-row">
+                <h2 id="viewTitle"></h2>
+                <button class="star-button" id="starButton" aria-label="Star channel">☆</button>
+              </div>
+              <p id="viewDescription" class="channel-description"></p>
+            </div>
+            <div class="header-actions">
+              <div class="member-avatars" id="memberAvatars"></div>
+              <button class="secondary-button" id="channelCalendarButton">Calendar</button>
+              <button class="secondary-button" id="togglePanelButton">Tasks</button>
+            </div>
+          </div>
+
+          <section class="message-stream" id="messageStream" aria-label="Messages"></section>
+
+          <form class="composer" id="composerForm">
+            <div class="composer-toolbar">
+              <button type="button" data-compose="bold"><strong>B</strong></button>
+              <button type="button" data-compose="list">☷</button>
+              <button type="button" data-compose="mention">@</button>
+            </div>
+            <textarea id="messageInput" rows="2" placeholder="Message #product-launch"></textarea>
+            <div class="composer-footer">
+              <span>Enter to send • Shift + Enter for new line</span>
+              <button type="submit" class="send-button" aria-label="Send message">Send ↑</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <aside class="focus-panel" id="focusPanel">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow" id="panelEyebrow">Project</p>
+            <h2 id="panelTitle">Tasks</h2>
+          </div>
+          <button class="icon-button" id="closePanel" aria-label="Close panel">&times;</button>
+        </header>
+        <div id="panelContent"></div>
+      </aside>
+    </div>
+
+    <dialog class="modal" id="itemModal">
+      <form method="dialog" id="modalForm">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">SAYWork</p>
+            <h2 id="modalTitle">Create</h2>
+          </div>
+          <button type="button" class="icon-button" id="closeModal">&times;</button>
+        </div>
+        <div id="modalFields"></div>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" id="cancelModal">Cancel</button>
+          <button type="submit" class="primary-button" id="saveModal">Create</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="runtime-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
